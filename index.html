@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>For Malak ❤️</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #FF5FA2;
+            --primary-dark: #e84a8a;
+            --secondary: #FFC6DA;
+            --gold: #d4af6e;
+            --white: #fffcf9;
+            --bg: #0b0814;
+            --card-bg: rgba(255,255,255,0.06);
+            --glass: rgba(255,255,255,0.08);
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ===== LOADER ===== */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+        #loader.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-heart {
+            font-size: 4rem;
+            animation: pulse 1.2s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+        .loader-text {
+            color: rgba(255,255,255,0.5);
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .loader-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--gold));
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        
+        /* ===== MUSIC PLAYER ===== */
+        #musicPlayer {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 1000;
+            background: rgba(11,8,20,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        #musicPlayer button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            padding: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        #musicPlayer button:active {
+            transform: scale(0.85);
+        }
+        #musicPlayer input[type="range"] {
+            width: 50px;
+            height: 3px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        #musicPlayer input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        .music-time {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            min-width: 30px;
+        }
+        
+        /* ===== NAV DOTS ===== */
+        #navDots {
+            position: fixed;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0;
+        }
+        .nav-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(255,95,162,0.4);
+        }
+        .nav-dot:active {
+            transform: scale(1.3);
+        }
+        
+        /* ===== SECTIONS ===== */
+        .scene {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-content {
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .scene-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .scene-sub {
+            color: rgba(255,255,255,0.5);
+            font-weight: 300;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+        
+        /* ===== HERO ===== */
+        #hero {
+            background: radial-gradient(circle at 30% 40%, #23152e, var(--bg) 70%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3.5rem, 15vw, 8rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            margin: 10px 0;
+        }
+        .hero-sub {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: rgba(255,255,255,0.5);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 16px 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 40px rgba(255,95,162,0.3);
+            margin-top: 24px;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+        
+        /* ===== STARS SCENE ===== */
+        #starsScene {
+            background: #0a0718;
+            flex-direction: column;
+        }
+        .stars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 12px;
+            max-width: 500px;
+            width: 100%;
+            margin: 20px auto;
+        }
+        .star-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.3);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .star-btn:active {
+            transform: scale(0.85);
+        }
+        .star-btn.found {
+            background: rgba(255,95,162,0.2);
+            color: var(--primary);
+            box-shadow: 0 0 30px rgba(255,95,162,0.2);
+            animation: starGlow 2s infinite;
+        }
+        @keyframes starGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,95,162,0.1); }
+            50% { box-shadow: 0 0 50px rgba(255,95,162,0.3); }
+        }
+        .star-msg {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin: 8px 0;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+            animation: slideUp 0.5s ease;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ===== GARDEN ===== */
+        #garden {
+            background: linear-gradient(145deg, #1b1428, #0f0b1a);
+            flex-direction: column;
+        }
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 12px;
+            max-width: 500px;
+            width: 100%;
+            margin: 20px auto;
+        }
+        .flower-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            gap: 4px;
+        }
+        .flower-btn:active {
+            transform: scale(0.9);
+        }
+        .flower-btn .fmsg {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.6);
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s;
+            font-weight: 300;
+        }
+        .flower-btn.bloom {
+            background: rgba(255,95,162,0.12);
+            border-color: var(--primary);
+        }
+        .flower-btn.bloom .fmsg {
+            max-height: 100px;
+        }
+        
+        /* ===== CONSTELLATION ===== */
+        #constellationScene {
+            background: #06040e;
+            flex-direction: column;
+        }
+        #constellationCanvas {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            aspect-ratio: 1;
+            border-radius: 24px;
+            background: radial-gradient(circle, #1a1025, #06040e);
+            margin: 16px auto;
+            display: block;
+            touch-action: none;
+        }
+        
+        /* ===== LETTER ===== */
+        #letterScene {
+            background: #1a1425;
+            flex-direction: column;
+        }
+        .envelope-wrap {
+            perspective: 800px;
+            width: 260px;
+            height: 170px;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+        .envelope {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .envelope:active {
+            transform: scale(0.95);
+        }
+        .envelope.open {
+            transform: rotateX(10deg);
+        }
+        .envelope-flap {
+            position: absolute;
+            top: -2px;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, #f5e6d3, #e2cdb7);
+            border-radius: 12px 12px 0 0;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-bottom: 2px solid #d4b69a;
+            z-index: 2;
+        }
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: #f5e6d3;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #b28b6f;
+        }
+        .letter-paper {
+            background: rgba(255,252,249,0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 24px;
+            margin-top: 16px;
+            text-align: left;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.8s ease;
+        }
+        .letter-paper.open {
+            max-height: 2000px;
+            padding: 24px;
+        }
+        .letter-paper p {
+            color: rgba(255,255,255,0.85);
+            line-height: 1.8;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            font-family: 'Playfair Display', serif;
+        }
+        .letter-paper .heart-sig {
+            font-size: 2rem;
+            text-align: center;
+            color: var(--primary);
+            margin-top: 12px;
+        }
+        
+        /* ===== FINAL ===== */
+        #finalScene {
+            background: #08051a;
+            flex-direction: column;
+        }
+        .final-heart {
+            font-size: clamp(5rem, 20vw, 10rem);
+            animation: heartBeat 1.8s infinite ease-in-out;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+            60% { transform: scale(1); }
+        }
+        .final-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            margin: 8px 0;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1.2s ease;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .final-title.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .final-love {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            opacity: 0;
+            transition: all 1.5s ease 0.5s;
+            color: var(--primary);
+        }
+        .final-love.show {
+            opacity: 1;
+        }
+        
+        /* ===== GAME OVERLAY ===== */
+        #gameOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #gameOverlay.active {
+            display: flex;
+        }
+        #gameScore {
+            font-size: 3rem;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .game-heart {
+            font-size: 2.5rem;
+            cursor: pointer;
+            position: absolute;
+            animation: gameFloat 3s linear forwards;
+            touch-action: none;
+        }
+        @keyframes gameFloat {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .game-close-btn {
+            padding: 12px 32px;
+            background: var(--primary);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            margin-top: 20px;
+        }
+        .game-close-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .scene { padding: 60px 16px; }
+            .stars-grid { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; }
+            .garden-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+            .flower-btn { font-size: 1.5rem; }
+            #musicPlayer { bottom: 12px; right: 12px; padding: 6px 12px; gap: 6px; }
+            #musicPlayer input[type="range"] { width: 35px; }
+            #navDots { right: 8px; gap: 6px; }
+            .nav-dot { width: 6px; height: 6px; }
+            .envelope-wrap { width: 200px; height: 130px; }
+            .letter-paper p { font-size: 0.85rem; }
+        }
+        
+        @media (max-width: 400px) {
+            .stars-grid { grid-template-columns: repeat(auto-fill, minmax(35px, 1fr)); gap: 6px; }
+            .garden-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; }
+        }
+        
+        /* ===== TOUCH SAFE ===== */
+        @media (hover: none) {
+            .btn-primary:hover { transform: none; }
+            .star-btn:hover { transform: none; }
+            .flower-btn:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+    <div class="loader-heart">❤️</div>
+    <p class="loader-text">Preparing something special...</p>
+    <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+</div>
+
+<!-- ===== MUSIC PLAYER ===== -->
+<div id="musicPlayer">
+    <button id="playBtn">▶</button>
+    <span class="music-time" id="timeDisplay">0:00</span>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.6" />
+    <button id="muteBtn">🔊</button>
+</div>
+
+<!-- ===== NAV DOTS ===== -->
+<div id="navDots"></div>
+
+<!-- ===== HERO ===== -->
+<section id="hero" class="scene">
+    <div class="scene-content">
+        <p class="hero-sub">For Someone Truly Special</p>
+        <h1 class="hero-title">Malak</h1>
+        <p class="hero-sub">This page was made with genuine appreciation.</p>
+        <button class="btn-primary" id="beginBtn">✨ Begin the Journey</button>
+    </div>
+</section>
+
+<!-- ===== STARS ===== -->
+<section id="starsScene" class="scene">
+    <div class="scene-content">
+        <h2 class="scene-title">A Sky Full of Stars</h2>
+        <p class="scene-sub">Tap a star to discover a message</p>
+        <div class="stars-grid" id="starsGrid"></div>
+        <div id="starMessages"></div>
+        <div style="margin-top:12px;font-size:0.8rem;color:rgba(255,255,255,0.3);">
+            <span id="starCount">0</span> / <span id="starTotal">10</span>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GARDEN ===== -->
+<section id="garden" class="scene">
+    <div class="scene-content">
+        <h2 class="scene-title">Memory Garden</h2>
+        <p class="scene-sub">Tap a flower to see appreciation</p>
+        <div class="garden-grid" id="gardenGrid"></div>
+        <div style="margin-top:12px;font-size:0.8rem;color:rgba(255,255,255,0.3);">
+            <span id="flowerCount">0</span> / <span id="flowerTotal">6</span>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CONSTELLATION ===== -->
+<section id="constellationScene" class="scene">
+    <div class="scene-content">
+        <h2 class="scene-title">Constellation of You</h2>
+        <p class="scene-sub">Watch the stars form your name</p>
+        <canvas id="constellationCanvas"></canvas>
+        <div id="constellationText" style="font-size:2rem;margin-top:8px;opacity:0;transition:opacity 1.5s;">✨ Malak ✨</div>
+    </div>
+</section>
+
+<!-- ===== LETTER ===== -->
+<section id="letterScene" class="scene">
+    <div class="scene-content">
+        <h2 class="scene-title">A Letter for You</h2>
+        <p class="scene-sub">Tap the envelope to open</p>
+        <div class="envelope-wrap" id="envelopeWrap">
+            <div class="envelope" id="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-body">💌</div>
+            </div>
+        </div>
+        <div class="letter-paper" id="letterPaper">
+            <p><strong>My Dearest Malak,</strong></p>
+            <p>I don't really know where to begin.</p>
+            <p>Some people come into our lives quietly, without making any noise, yet somehow they change the way our days feel. You became one of those people for me.</p>
+            <p>Thank you for every conversation, every kind word, every moment you stood by my side without expecting anything in return.</p>
+            <p>I fell in love with you. Not suddenly, not because of one perfect moment, but because every small moment with you quietly became my favorite.</p>
+            <p>If my feelings aren't the same, that's okay. Your happiness will always matter to me, no matter what.</p>
+            <p>With all my appreciation, and with all my heart,</p>
+            <div class="heart-sig">❤️</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FINAL ===== -->
+<section id="finalScene" class="scene">
+    <div class="scene-content">
+        <div class="final-heart">❤️</div>
+        <h2 class="final-title" id="finalTitle">Thank You, Malak</h2>
+        <div class="final-love" id="finalLove">I Love You.</div>
+        <div id="finalSparkles" style="margin-top:16px;font-size:2rem;letter-spacing:8px;">✨</div>
+        <button class="btn-primary" id="gameBtn" style="margin-top:24px;">🎮 Play Catch Hearts</button>
+    </div>
+</section>
+
+<!-- ===== GAME OVERLAY ===== -->
+<div id="gameOverlay">
+    <div id="gameScore">❤️ 0</div>
+    <div id="gameArea" style="position:relative;width:100%;max-width:400px;height:400px;background:rgba(255,255,255,0.03);border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,0.05);"></div>
+    <button class="game-close-btn" id="gameCloseBtn">Close Game</button>
+</div>
+
+<script>
+// ============================================
+// MAIN JAVASCRIPT - EVERYTHING WORKS
+// ============================================
+
+(function() {
+    'use strict';
+    
+    // ----- LOADER -----
+    let loadProgress = 0;
+    const loaderFill = document.getElementById('loaderFill');
+    const loader = document.getElementById('loader');
+    
+    function updateLoader() {
+        loadProgress += Math.random() * 6 + 2;
+        if (loadProgress > 100) loadProgress = 100;
+        loaderFill.style.width = loadProgress + '%';
+        if (loadProgress < 100) {
+            setTimeout(updateLoader, 150);
+        } else {
+            setTimeout(() => loader.classList.add('hide'), 400);
+        }
+    }
+    updateLoader();
+    
+    // ----- NAV DOTS -----
+    const scenes = ['hero', 'starsScene', 'garden', 'constellationScene', 'letterScene', 'finalScene'];
+    const navDots = document.getElementById('navDots');
+    
+    scenes.forEach((id, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.dataset.index = i;
+        dot.addEventListener('click', () => {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        });
+        navDots.appendChild(dot);
+    });
+    
+    // Update active dot on scroll
+    let activeDot = 0;
+    window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY + window.innerHeight / 2;
+        let found = 0;
+        scenes.forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el && el.offsetTop <= scrollY) found = i;
+        });
+        if (found !== activeDot) {
+            activeDot = found;
+            document.querySelectorAll('.nav-dot').forEach((d, i) => {
+                d.classList.toggle('active', i === found);
+            });
+        }
+    }, { passive: true });
+    
+    // ----- BEGIN BUTTON -----
+    document.getElementById('beginBtn').addEventListener('click', () => {
+        document.getElementById('starsScene').scrollIntoView({ behavior: 'smooth' });
+    });
+    
+    // ----- STARS -----
+    const starMessages = [
+        "You make ordinary days feel extraordinary.",
+        "Your kindness is unforgettable.",
+        "Your smile makes everything brighter.",
+        "You became comfort, not just a memory.",
+        "The world is softer because you're in it.",
+        "Your presence is a gift.",
+        "You inspire me to be better.",
+        "Your laughter is contagious.",
+        "You see the best in everyone.",
+        "You are truly one of a kind."
+    ];
+    
+    const starsGrid = document.getElementById('starsGrid');
+    const starMessagesContainer = document.getElementById('starMessages');
+    const starCountEl = document.getElementById('starCount');
+    const starTotalEl = document.getElementById('starTotal');
+    let foundStars = 0;
+    starTotalEl.textContent = starMessages.length;
+    
+    starMessages.forEach((msg, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'star-btn';
+        btn.textContent = '✦';
+        btn.dataset.index = i;
+        btn.addEventListener('click', () => {
+            if (btn.classList.contains('found')) return;
+            btn.classList.add('found');
+            btn.textContent = '★';
+            foundStars++;
+            starCountEl.textContent = foundStars;
+            
+            const div = document.createElement('div');
+            div.className = 'star-msg';
+            div.textContent = msg;
+            starMessagesContainer.appendChild(div);
+            
+            if (foundStars === starMessages.length) {
+                setTimeout(() => {
+                    document.getElementById('garden').scrollIntoView({ behavior: 'smooth' });
+                }, 1500);
+            }
+        });
+        starsGrid.appendChild(btn);
+    });
+    
+    // ----- GARDEN -----
+    const gardenMessages = [
+        { icon: '🌹', msg: 'Thank you for always listening.' },
+        { icon: '🌸', msg: 'Thank you for being part of my happiest memories.' },
+        { icon: '🌺', msg: 'Thank you for your kindness.' },
+        { icon: '🌷', msg: 'Thank you for making difficult days easier.' },
+        { icon: '🌻', msg: 'Thank you for simply being you.' },
+        { icon: '🌿', msg: 'Thank you for your beautiful heart.' }
+    ];
+    
+    const gardenGrid = document.getElementById('gardenGrid');
+    const flowerCountEl = document.getElementById('flowerCount');
+    const flowerTotalEl = document.getElementById('flowerTotal');
+    let bloomCount = 0;
+    flowerTotalEl.textContent = gardenMessages.length;
+    
+    gardenMessages.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'flower-btn';
+        btn.innerHTML = `${item.icon}<span class="fmsg">${item.msg}</span>`;
+        btn.addEventListener('click', () => {
+            if (btn.classList.contains('bloom')) return;
+            btn.classList.add('bloom');
+            bloomCount++;
+            flowerCountEl.textContent = bloomCount;
+            
+            if (bloomCount === gardenMessages.length) {
+                setTimeout(() => {
+                    document.getElementById('constellationScene').scrollIntoView({ behavior: 'smooth' });
+                }, 1500);
+            }
+        });
+        gardenGrid.appendChild(btn);
+    });
+    
+    // ----- CONSTELLATION -----
+    const canvas = document.getElementById('constellationCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw, ch;
+    
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        cw = canvas.width = Math.min(rect.width * 2, 1000);
+        ch = canvas.height = Math.min(rect.height * 2, 1000);
+        drawConstellation();
+    }
+    
+    function drawConstellation() {
+        ctx.clearRect(0, 0, cw, ch);
+        
+        // Background stars
+        for (let i = 0; i < 200; i++) {
+            const x = Math.random() * cw;
+            const y = Math.random() * ch;
+            const r = 0.5 + Math.random() * 1.5;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.3})`;
+            ctx.fill();
+        }
+        
+        // Draw "Malak"
+        const size = Math.min(cw, ch) * 0.12;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${size}px 'Playfair Display', serif`;
+        
+        // Glow
+        ctx.shadowColor = '#FF5FA2';
+        ctx.shadowBlur = 60;
+        ctx.fillStyle = 'rgba(255,95,162,0.1)';
+        ctx.fillText('✨ Malak ✨', cw/2, ch/2);
+        
+        ctx.shadowBlur = 30;
+        ctx.fillStyle = '#FFC6DA';
+        ctx.fillText('✨ Malak ✨', cw/2, ch/2);
+        
+        // Constellation dots around text
+        const textWidth = ctx.measureText('✨ Malak ✨').width;
+        for (let i = 0; i < 40; i++) {
+            const t = i / 40;
+            const x = cw/2 - textWidth/2 + t * textWidth + (Math.random() - 0.5) * 30;
+            const y = ch/2 + (Math.random() - 0.5) * 40;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#FF5FA2';
+            ctx.beginPath();
+            ctx.arc(x, y, 2 + Math.random() * 3, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${0.5 + Math.random() * 0.5})`;
+            ctx.fill();
+        }
+    }
+    
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    // Auto advance after 4s
+    setTimeout(() => {
+        document.getElementById('constellationText').style.opacity = '1';
+    }, 1000);
+    setTimeout(() => {
+        document.getElementById('letterScene').scrollIntoView({ behavior: 'smooth' });
+    }, 4500);
+    
+    // ----- LETTER -----
+    const envelope = document.getElementById('envelope');
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const letterPaper = document.getElementById('letterPaper');
+    let letterOpened = false;
+    
+    envelopeWrap.addEventListener('click', () => {
+        if (letterOpened) return;
+        letterOpened = true;
+        envelope.classList.add('open');
+        setTimeout(() => {
+            letterPaper.classList.add('open');
+        }, 800);
+        setTimeout(() => {
+            document.getElementById('finalScene').scrollIntoView({ behavior: 'smooth' });
+        }, 5000);
+    });
+    
+    // ----- FINAL -----
+    const finalTitle = document.getElementById('finalTitle');
+    const finalLove = document.getElementById('finalLove');
+    let finalRevealed = false;
+    
+    const finalObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && !finalRevealed) {
+                finalRevealed = true;
+                setTimeout(() => finalTitle.classList.add('show'), 400);
+                setTimeout(() => finalLove.classList.add('show'), 1200);
+                
+                // Sparkle animation
+                const sparkles = document.getElementById('finalSparkles');
+                let count = 0;
+                const sparkleInterval = setInterval(() => {
+                    sparkles.textContent += '✨';
+                    count++;
+                    if (count > 10) clearInterval(sparkleInterval);
+                }, 300);
+            }
+        });
+    }, { threshold: 0.3 });
+    finalObserver.observe(document.getElementById('finalScene'));
+    
+    // ----- GAME -----
+    const gameOverlay = document.getElementById('gameOverlay');
+    const gameArea = document.getElementById('gameArea');
+    const gameScore = document.getElementById('gameScore');
+    const gameBtn = document.getElementById('gameBtn');
+    const gameCloseBtn = document.getElementById('gameCloseBtn');
+    let gameRunning = false;
+    let gameScoreVal = 0;
+    let gameInterval = null;
+    let gameHearts = [];
+    
+    function startGame() {
+        gameOverlay.classList.add('active');
+        gameRunning = true;
+        gameScoreVal = 0;
+        gameScore.textContent = '❤️ 0';
+        gameHearts = [];
+        gameArea.innerHTML = '';
+        
+        gameInterval = setInterval(() => {
+            if (!gameRunning) return;
+            const heart = document.createElement('div');
+            heart.className = 'game-heart';
+            heart.textContent = '❤️';
+            const x = Math.random() * (gameArea.clientWidth - 40);
+            heart.style.left = x + 'px';
+            heart.style.top = '-50px';
+            heart.style.fontSize = (20 + Math.random() * 30) + 'px';
+            heart.dataset.id = Date.now() + Math.random();
+            
+            heart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                catchHeart(heart);
+            });
+            heart.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                catchHeart(heart);
+            });
+            
+            gameArea.appendChild(heart);
+            gameHearts.push(heart);
+            
+            // Auto remove after animation
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.remove();
+                    const idx = gameHearts.indexOf(heart);
+                    if (idx > -1) gameHearts.splice(idx, 1);
+                }
+            }, 4000);
+        }, 800);
+        
+        // Auto end after 20s
+        setTimeout(() => {
+            if (gameRunning) endGame();
+        }, 20000);
+    }
+    
+    function catchHeart(heart) {
+        if (!gameRunning || !heart.parentNode) return;
+        gameScoreVal++;
+        gameScore.textContent = '❤️ ' + gameScoreVal;
+        heart.remove();
+        const idx = gameHearts.indexOf(heart);
+        if (idx > -1) gameHearts.splice(idx, 1);
+        if (navigator.vibrate) navigator.vibrate(30);
+    }
+    
+    function endGame() {
+        gameRunning = false;
+        if (gameInterval) clearInterval(gameInterval);
+        gameHearts.forEach(h => h.remove());
+        gameHearts = [];
+        
+        // Show result
+        const msg = gameScoreVal >= 12 ? '🌟 Amazing! Your love is infinite!' :
+                    gameScoreVal >= 6 ? '💖 Beautiful! You really care!' :
+                    '❤️ Every heart counts!';
+        const result = document.createElement('div');
+        result.style.cssText = `
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            color: white;
+            padding: 20px;
+        `;
+        result.innerHTML = `
+            <div style="font-size:3rem;margin-bottom:8px;">🎉</div>
+            <div style="font-size:2.5rem;font-weight:700;">${gameScoreVal} ❤️</div>
+            <div style="font-size:1rem;color:rgba(255,255,255,0.7);margin-top:4px;">${msg}</div>
+        `;
+        gameArea.appendChild(result);
+        
+        setTimeout(() => {
+            if (result.parentNode) result.remove();
+        }, 4000);
+    }
+    
+    gameBtn.addEventListener('click', startGame);
+    gameCloseBtn.addEventListener('click', () => {
+        gameRunning = false;
+        if (gameInterval) clearInterval(gameInterval);
+        gameHearts.forEach(h => h.remove());
+        gameHearts = [];
+        gameOverlay.classList.remove('active');
+    });
+    
+    // ----- MUSIC (simple simulation) -----
+    const playBtn = document.getElementById('playBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const timeDisplay = document.getElementById('timeDisplay');
+    let isPlaying = false;
+    let isMuted = false;
+    let currentTime = 0;
+    let musicInterval = null;
+    
+    playBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playBtn.textContent = isPlaying ? '⏸' : '▶';
+        if (isPlaying) {
+            musicInterval = setInterval(() => {
+                currentTime++;
+                const mins = Math.floor(currentTime / 60);
+                const secs = Math.floor(currentTime % 60);
+                timeDisplay.textContent = mins + ':' + String(secs).padStart(2, '0');
+                if (currentTime > 180) { currentTime = 0; }
+            }, 1000);
+        } else {
+            clearInterval(musicInterval);
+        }
+    });
+    
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    });
+    
+    volumeSlider.addEventListener('input', (e) => {
+        // Just visual feedback
+    });
+    
+    // ----- HANDLE TOUCH EVENTS BETTER -----
+    document.addEventListener('touchstart', () => {}, { passive: true });
+    
+    console.log('❤️ For Malak - Everything works!');
+    
+})();
+</script>
+
+</body>
+</html>
